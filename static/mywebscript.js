@@ -1,12 +1,23 @@
-let RunSentimentAnalysis = ()=>{
-    textToAnalyze = document.getElementById("textToAnalyze").value;
+"use strict";
 
-    let xhttp = new XMLHttpRequest();
-    xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 200) {
-            document.getElementById("system_response").innerHTML = xhttp.responseText;
-        }
-    };
-    xhttp.open("GET", "emotionDetector?textToAnalyze"+"="+textToAnalyze, true);
-    xhttp.send();
+async function RunSentimentAnalysis() {
+    const input = document.getElementById("textToAnalyze");
+    const output = document.getElementById("system_response");
+    const text = input.value.trim();
+
+    if (!text) {
+        output.textContent = "Please enter text to analyse.";
+        return;
+    }
+
+    output.textContent = "Analysing...";
+
+    try {
+        const response = await fetch(
+            "/emotionDetector?textToAnalyze=" + encodeURIComponent(text)
+        );
+        output.textContent = await response.text();
+    } catch (error) {
+        output.textContent = "Unable to contact the emotion detection service.";
+    }
 }
